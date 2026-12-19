@@ -8,7 +8,11 @@ import tailwindcss from '@tailwindcss/vite';
 export default defineConfig({
   site: 'https://4nrry.dev',
 
-  integrations: [sitemap()],
+  integrations: [
+    sitemap({
+      filter: (page) => !new URL(page).pathname.startsWith('/apps/'),
+    }),
+  ],
 
   i18n: {
     defaultLocale: 'en',
