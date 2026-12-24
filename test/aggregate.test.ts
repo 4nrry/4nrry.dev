@@ -49,7 +49,7 @@ function rawFixture(): RawSyncData {
       o0: {
         login: 'smart-compost',
         repositories: {
-          totalCount: 3,
+          totalCount: 4,
           nodes: [
             {
               name: 'composting-backend',
@@ -60,6 +60,16 @@ function rawFixture(): RawSyncData {
               pushedAt: '2026-07-01T00:00:00Z',
               primaryLanguage: { name: 'TypeScript', color: '#3178c6' },
               languages: { edges: [{ size: 1000, node: { name: 'TypeScript', color: '#3178c6' } }] },
+            },
+            {
+              name: 'mcp',
+              isPrivate: false,
+              isArchived: false,
+              isFork: false,
+              description: 'Public MCP server',
+              pushedAt: '2026-07-10T00:00:00Z',
+              primaryLanguage: { name: 'TypeScript', color: '#3178c6' },
+              languages: { edges: [] },
             },
             {
               name: 'some-fork',
@@ -73,7 +83,7 @@ function rawFixture(): RawSyncData {
             },
             {
               name: 'zero-pr-repo',
-              isPrivate: true,
+              isPrivate: false,
               isArchived: false,
               isFork: false,
               description: null,
@@ -100,11 +110,12 @@ function rawFixture(): RawSyncData {
     upstreamAliasToRepo: { up0: 'akitaonrails/ai-usagebar', up1: 'akitaonrails/ai-memory' },
     repoCounts: [
       {
-        response: { r0: { issueCount: 90 }, r1: { issueCount: 0 }, r2: { issueCount: 56 } },
+        response: { r0: { issueCount: 90 }, r1: { issueCount: 0 }, r2: { issueCount: 56 }, r3: { issueCount: 12 } },
         aliasToRepo: {
           r0: 'smart-compost/composting-backend',
           r1: 'smart-compost/zero-pr-repo',
           r2: '4nrry/opencherry',
+          r3: 'smart-compost/mcp',
         },
       },
     ],
@@ -173,7 +184,7 @@ describe('aggregate', () => {
     expect(dataset.totals.prsMerged).toBe(995);
     expect(dataset.totals.issues).toBe(38);
     expect(dataset.totals.reviews).toBe(3);
-    expect(dataset.totals.reposContributed).toBe(2);
+    expect(dataset.totals.reposContributed).toBe(3);
   });
 
   it('splits years at the window boundary', () => {
@@ -198,11 +209,11 @@ describe('aggregate', () => {
     expect(dataset.monthlyTotals.reduce((a, b) => a + b, 0)).toBe(dataset.totals.contributions);
   });
 
-  it('keeps only org repos with PRs, sorted', () => {
+  it('excludes private org repos from public topRepos while retaining aggregate counts', () => {
     const org = dataset.orgs.find((o) => o.login === 'smart-compost');
     expect(org?.prCount).toBe(701);
-    expect(org?.repoCount).toBe(3);
-    expect(org?.topRepos.map((r) => r.name)).toEqual(['composting-backend']);
+    expect(org?.repoCount).toBe(4);
+    expect(org?.topRepos.map((r) => r.name)).toEqual(['mcp']);
   });
 
   it('aggregates languages from org non-forks and own showcase repos only', () => {

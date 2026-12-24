@@ -75,9 +75,9 @@ export const SHOWCASE: ShowcaseMeta[] = [
     title: '@smart-compost/mcp',
     repos: ['smart-compost/mcp'],
     blurb:
-      'Local stdio MCP server on npm (Apache-2.0) for the Smart Compost Integration API. Exposes 6 curated read-only workflow tools with Zod structured output schemas and dual MCP discovery and initialize protocol support, keeping the API key on the client.',
+      'Local stdio MCP server on npm (Apache-2.0) for the Smart Compost Integration API. Exposes 6 curated read-only workflow tools with Zod structured output schemas and dual MCP discovery and initialize protocol support, with local API key storage and direct HTTPS authentication without a third-party proxy.',
     blurbPt:
-      'Servidor MCP local via stdio no npm (Apache-2.0) para a API de Integração da Smart Compost. Expõe 6 ferramentas curadas somente leitura com schemas estruturados em Zod e suporte duplo aos protocolos MCP de descoberta e initialize, mantendo a chave de API no cliente.',
+      'Servidor MCP local via stdio no npm (Apache-2.0) para a API de Integração da Smart Compost. Expõe 6 ferramentas curadas somente leitura com schemas estruturados em Zod e suporte duplo aos protocolos MCP de descoberta e initialize, com chave de API local e autenticação HTTPS direta sem proxy de terceiros.',
     url: 'https://www.npmjs.com/package/@smart-compost/mcp',
     tech: ['TypeScript', 'MCP', 'Zod', 'Node.js'],
     npmPackage: '@smart-compost/mcp',

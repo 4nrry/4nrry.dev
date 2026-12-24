@@ -199,6 +199,7 @@ export function aggregate(raw: RawSyncData, windows: SyncWindows, now: Date): Po
     const meta = ORG_META[login as (typeof ALLOWED_ORG_OWNERS)[number]];
     const orgCountAlias = Object.entries(raw.orgAliasToLogin).find(([, l]) => l === login)?.[0];
     const topRepos: RepoStat[] = node.repositories.nodes
+      .filter((repo) => !repo.isPrivate)
       .map((repo) => ({
         name: repo.name,
         prs: prsByRepo.get(`${login}/${repo.name}`) ?? 0,

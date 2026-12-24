@@ -60,13 +60,13 @@ const en = {
       meta: 'TypeScript · MCP · Zod · Apache-2.0 ·',
       need: 'Operators needed to inspect composting processes, devices and real-time telemetry from AI assistants without sending API keys through a third-party proxy or letting models guess raw REST endpoints.',
       decisions:
-        'Published as a local stdio MCP server in TypeScript (@modelcontextprotocol/server + Zod) on npm so npx runs it with zero setup. Exposes six curated, read-only, idempotent workflow tools (discovery before readings) rather than a 1:1 REST mirror. Each tool declares a Zod outputSchema, returns both structuredContent and JSON text, maps 401/403/404/429 errors to actionable next steps, and speaks both MCP 2026-07-28 (server/discover) and 2025 (initialize) per connection.',
+        'Published as a local stdio MCP server in TypeScript (@modelcontextprotocol/server + Zod) on npm so npx runs it without cloning or compiling. Exposes six curated, read-only, idempotent workflow tools (discovery before readings) rather than a 1:1 REST mirror. Each tool declares a Zod outputSchema, returns both structuredContent and JSON text, maps 401/403/404/429 errors to actionable next steps, and speaks both MCP 2026-07-28 (server/discover) and 2025 (initialize) per connection.',
       tradeoffs:
-        'Local stdio instead of a hosted remote server means users bring an MCP-capable client, in exchange for zero third-party proxy: x-api-key stays strictly on the client machine. Read-only scope intentionally blocks mutations until write workflows have explicit confirmation gates.',
+        'Local stdio instead of a hosted remote server means users bring an MCP-capable client, in exchange for zero third-party proxy: credentials stay in the local SMARTCOMPOST_API_KEY env var and authenticate directly to the Smart Compost API over HTTPS via x-api-key. Read-only scope intentionally blocks mutations until write workflows have explicit confirmation gates.',
       outcome:
-        'Published on npm under Apache-2.0 for Claude Desktop, Cursor and Windsurf, keeping credentials local while giving assistants typed access to live telemetry. Source in the open at',
-      figcaption: 'six curated tools, typed outputs, credentials stay local',
-      aria: '@smart-compost/mcp architecture: an AI client talks over local stdio to the TypeScript MCP server (6 read-only workflow tools, Zod outputSchema, dual server/discover and initialize protocol support), which calls the Smart Compost Integration API over HTTPS with x-api-key kept on the client.',
+        'Published on npm under Apache-2.0 for Claude Desktop, Cursor and Windsurf, storing credentials locally with direct HTTPS calls to the Smart Compost API so assistants get typed access to live telemetry. Source in the open at',
+      figcaption: 'six curated tools, typed outputs, direct HTTPS with no proxy',
+      aria: '@smart-compost/mcp architecture: an AI client talks over local stdio to the TypeScript MCP server (6 read-only workflow tools, Zod outputSchema, dual server/discover and initialize protocol support), which reads the local SMARTCOMPOST_API_KEY and authenticates directly to the Smart Compost Integration API over HTTPS via x-api-key without a third-party proxy.',
     },
     oc: {
       title: 'OpenCherry: a control tower for multi-repo AI coding',
@@ -226,11 +226,11 @@ const pt: typeof en = {
       decisions:
         'Publicado como servidor MCP local via stdio em TypeScript (@modelcontextprotocol/server + Zod) no npm, então roda via npx sem clonar nem compilar. Expõe seis ferramentas curadas, somente leitura e idempotentes (descoberta antes de medições) em vez de espelhar cada endpoint REST 1:1. Cada ferramenta declara um outputSchema em Zod, devolve structuredContent e texto JSON, transforma erros 401/403/404/429 em próximos passos acionáveis e fala tanto MCP 2026-07-28 (server/discover) quanto 2025 (initialize) por conexão.',
       tradeoffs:
-        'Stdio local em vez de servidor remoto hospedado significa que o usuário traz um cliente compatível com MCP, em troca de zero proxy de terceiros: a x-api-key nunca sai da máquina do cliente. O escopo somente leitura bloqueia mutações de propósito até fluxos de escrita terem confirmação explícita.',
+        'Stdio local em vez de servidor remoto hospedado significa que o usuário traz um cliente compatível com MCP, em troca de zero proxy de terceiros: a credencial fica na variável local SMARTCOMPOST_API_KEY e autentica direto na API da Smart Compost via HTTPS com x-api-key. O escopo somente leitura bloqueia mutações de propósito até fluxos de escrita terem confirmação explícita.',
       outcome:
-        'Publicado no npm sob Apache-2.0 pra Claude Desktop, Cursor e Windsurf, mantendo credenciais locais enquanto dá aos assistentes acesso tipado à telemetria ao vivo. Código aberto em',
-      figcaption: 'seis ferramentas curadas, saídas tipadas, credenciais ficam locais',
-      aria: 'Arquitetura do @smart-compost/mcp: um cliente de IA conversa por stdio local com o servidor MCP em TypeScript (6 ferramentas somente leitura, outputSchema Zod e suporte duplo a server/discover e initialize), que chama a API de Integração da Smart Compost via HTTPS mantendo a x-api-key no cliente.',
+        'Publicado no npm sob Apache-2.0 pra Claude Desktop, Cursor e Windsurf, guardando credenciais localmente com chamadas HTTPS diretas à API da Smart Compost pra dar aos assistentes acesso tipado à telemetria ao vivo. Código aberto em',
+      figcaption: 'seis ferramentas curadas, saídas tipadas, HTTPS direto sem proxy',
+      aria: 'Arquitetura do @smart-compost/mcp: um cliente de IA conversa por stdio local com o servidor MCP em TypeScript (6 ferramentas somente leitura, outputSchema Zod e suporte duplo a server/discover e initialize), que lê a SMARTCOMPOST_API_KEY local e autentica direto na API de Integração da Smart Compost via HTTPS com x-api-key sem proxy de terceiros.',
     },
     oc: {
       title: 'OpenCherry: uma torre de controle para IA multi-repo',

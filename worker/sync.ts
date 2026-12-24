@@ -93,7 +93,10 @@ export async function runSync(env: Env): Promise<SyncOutcome> {
 
     const { dataset, violations } = sanitizeDataset(aggregate(raw, windows, now));
     if (violations.length > 0) {
-      throw new Error(`sanitize refused to publish: ${violations.join(', ').slice(0, 400)}`);
+      console.error(`sanitize refused to publish (${violations.length} violation(s)):`, violations.join(', '));
+      const err = new Error(`sanitize refused to publish (${violations.length} violation(s))`);
+      (err as Error & { violationCount?: number }).violationCount = violations.length;
+      throw err;
     }
 
     await env.PORTFOLIO_KV.put(DATASET_KEY, JSON.stringify(dataset), {
@@ -120,14 +123,26 @@ export async function runSync(env: Env): Promise<SyncOutcome> {
     };
   } catch (error) {
     // Never touch the dataset key on failure: the last good document keeps
-    // serving. Record the failure for /api/health.
+    // serving. Record only generic diagnostics for public /api/health so
+    // rejected private repository names never leak through health metadata.
+    const violationCount =
+      typeof error === 'object' && error !== null && 'violationCount' in error
+        ? Number((error as { violationCount?: unknown }).violationCount) || 0
+        : 0;
+    const publicError =
+      violationCount > 0
+        ? `sanitize refused to publish (${violationCount} violation(s))`
+        : 'sync failed (see private worker logs)';
+    if (violationCount === 0) {
+      console.error('sync failed:', error);
+    }
     const meta: SyncMeta = {
       lastSuccessAt: previous?.lastSuccessAt ?? null,
       lastAttemptAt: attemptAt,
-      lastError: String(error).slice(0, 500),
+      lastError: publicError,
       durationMs: Date.now() - startedAtMs,
       rateLimitRemaining: previous?.rateLimitRemaining ?? null,
-      violations: previous?.violations ?? 0,
+      violations: violationCount > 0 ? violationCount : (previous?.violations ?? 0),
     };
     await env.PORTFOLIO_KV.put(META_KEY, JSON.stringify(meta)).catch(() => {});
     throw error;
