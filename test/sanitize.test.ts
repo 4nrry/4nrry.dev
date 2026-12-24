@@ -1,5 +1,7 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import type { PortfolioDataset } from '../shared/schema';
+import { ALLOWED_EXACT_REPOS, ALLOWED_ORG_OWNERS, ORG_META, SHOWCASE } from '../worker/config';
 import { findRepoShapedTokens, isAllowedRepo, sanitizeDataset } from '../worker/sanitize';
 
 function baseDataset(overrides: Partial<PortfolioDataset> = {}): PortfolioDataset {
@@ -30,6 +32,7 @@ describe('isAllowedRepo', () => {
 
   it('allows exact allowlisted repos', () => {
     expect(isAllowedRepo('4nrry/opencherry')).toBe(true);
+    expect(isAllowedRepo('akitaonrails/ai-memory')).toBe(true);
     expect(isAllowedRepo('akitaonrails/ai-usagebar')).toBe(true);
   });
 
@@ -147,5 +150,53 @@ describe('sanitizeDataset', () => {
       }),
     );
     expect(result.violations).toContain('token:evil-owner/hidden-repo');
+  });
+
+  it('produces zero violations for the real ORG_META and SHOWCASE config', () => {
+    const dataset = baseDataset({
+      orgs: ALLOWED_ORG_OWNERS.map((login) => {
+        const meta = ORG_META[login];
+        return {
+          login,
+          displayName: meta.displayName,
+          narrative: meta.narrative,
+          narrativePt: meta.narrativePt,
+          accent: meta.accent,
+          prCount: 100,
+          repoCount: 5,
+          topRepos: [{ name: 'core', prs: 50, description: null, primaryLanguage: 'TypeScript' }],
+        };
+      }),
+      openSource: SHOWCASE.map((card) => ({
+        title: card.title,
+        repos: [...card.repos],
+        blurb: card.blurb,
+        blurbPt: card.blurbPt,
+        url: card.url,
+        tech: [...card.tech],
+        ...(card.npmPackage ? { npmPackage: card.npmPackage } : {}),
+        ...(card.wantStars ? { stars: 42 } : {}),
+        ...(card.wantUpstreamPrs ? { upstreamMergedPrs: 4 } : {}),
+      })),
+    });
+
+    const result = sanitizeDataset(dataset);
+    expect(result.violations).toEqual([]);
+    expect(result.dataset.orgs).toHaveLength(ALLOWED_ORG_OWNERS.length);
+    expect(result.dataset.openSource).toHaveLength(SHOWCASE.length);
+  });
+});
+
+describe('check-leaks allowlist parity', () => {
+  function extractSetEntries(source: string, constName: string): string[] {
+    const match = source.match(new RegExp(`const ${constName} = new Set\\(\\[([\\s\\S]*?)\\]\\);`));
+    expect(match, `missing ${constName} in scripts/check-leaks.mjs`).toBeTruthy();
+    return [...match![1]!.matchAll(/'([^']+)'/g)].map((m) => m[1]!);
+  }
+
+  it('keeps scripts/check-leaks.mjs allowlists in sync with worker/config.ts', () => {
+    const script = readFileSync(new URL('../scripts/check-leaks.mjs', import.meta.url), 'utf8');
+    expect(extractSetEntries(script, 'ALLOWED_ORG_OWNERS')).toEqual([...ALLOWED_ORG_OWNERS]);
+    expect(extractSetEntries(script, 'ALLOWED_EXACT_REPOS')).toEqual([...ALLOWED_EXACT_REPOS]);
   });
 });

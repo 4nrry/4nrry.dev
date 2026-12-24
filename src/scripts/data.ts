@@ -326,7 +326,7 @@ function bootOpenSource(data: PortfolioDataset): void {
   grid.innerHTML = '';
   for (const card of data.openSource) {
     const badges: string[] = [];
-    if (typeof card.stars === 'number') badges.push(`★ ${formatInt(card.stars)}`);
+    if (typeof card.stars === 'number' && card.stars > 0) badges.push(`★ ${formatInt(card.stars)}`);
     if (typeof card.upstreamMergedPrs === 'number' && card.upstreamMergedPrs > 0) {
       badges.push(T.upstreamPrs(formatInt(card.upstreamMergedPrs)));
     }

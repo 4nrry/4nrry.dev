@@ -94,9 +94,10 @@ function rawFixture(): RawSyncData {
       prsY2: { issueCount: 1014 },
       org0: { issueCount: 701 },
       up0: { issueCount: 3 },
+      up1: { issueCount: 10 },
     },
     orgAliasToLogin: { org0: 'smart-compost' },
-    upstreamAliasToRepo: { up0: 'akitaonrails/ai-usagebar' },
+    upstreamAliasToRepo: { up0: 'akitaonrails/ai-usagebar', up1: 'akitaonrails/ai-memory' },
     repoCounts: [
       {
         response: { r0: { issueCount: 90 }, r1: { issueCount: 0 }, r2: { issueCount: 56 } },
@@ -129,8 +130,20 @@ function rawFixture(): RawSyncData {
         primaryLanguage: { name: 'Rust', color: '#dea584' },
         languages: { edges: [{ size: 9999, node: { name: 'Rust', color: '#dea584' } }] },
       },
+      s2: {
+        nameWithOwner: 'akitaonrails/ai-memory',
+        stargazerCount: 17286,
+        description: 'Long-term memory for coding agents',
+        url: 'https://github.com/akitaonrails/ai-memory',
+        primaryLanguage: { name: 'Rust', color: '#dea584' },
+        languages: { edges: [{ size: 50000, node: { name: 'Rust', color: '#dea584' } }] },
+      },
     },
-    showcaseAliasToRepo: { s0: '4nrry/opencherry', s1: 'akitaonrails/ai-usagebar' },
+    showcaseAliasToRepo: {
+      s0: '4nrry/opencherry',
+      s1: 'akitaonrails/ai-usagebar',
+      s2: 'akitaonrails/ai-memory',
+    },
   };
 }
 
@@ -195,15 +208,22 @@ describe('aggregate', () => {
   it('aggregates languages from org non-forks and own showcase repos only', () => {
     const typescript = dataset.languages.find((l) => l.name === 'TypeScript');
     const rust = dataset.languages.find((l) => l.name === 'Rust');
-    // org 1000 + opencherry 200; the org fork (500) and akitaonrails (9999) are excluded
+    // org 1000 + opencherry 200; the org fork (500) and upstream akitaonrails repos (9999 + 50000) are excluded
     expect(typescript?.bytes).toBe(1200);
     expect(rust?.bytes).toBe(100);
   });
 
   it('wires live numbers into showcase cards', () => {
+    const mcp = dataset.openSource.find((c) => c.title === '@smart-compost/mcp');
     const opencherry = dataset.openSource.find((c) => c.title === 'OpenCherry');
+    const aiMemory = dataset.openSource.find((c) => c.title === 'ai-memory');
     const usagebar = dataset.openSource.find((c) => c.title === 'ai-usagebar');
+    expect(mcp?.stars).toBeUndefined();
+    expect(mcp?.npmPackage).toBe('@smart-compost/mcp');
     expect(opencherry?.stars).toBe(2);
+    expect(aiMemory?.stars).toBe(17286);
+    expect(aiMemory?.upstreamMergedPrs).toBe(10);
+    expect(usagebar?.stars).toBe(50);
     expect(usagebar?.upstreamMergedPrs).toBe(3);
   });
 });

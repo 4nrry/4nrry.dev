@@ -13,14 +13,14 @@ export function resolveLocale(currentLocale: string | undefined): Locale {
 
 const en = {
   layout: {
-    title: 'Anrry Petrin · Software Engineer',
+    title: 'Anrry Petrin · Software Engineer — Applied AI & Product Engineering',
     description:
-      'Two years of shipping, replayed. IoT platforms, fintech, dev tools and open source by Anrry Petrin.',
+      'Two years of shipping, replayed. Applied AI (MCP servers, agent pipelines), full-stack TypeScript, mobile, IoT platforms and open source by Anrry Petrin.',
     ogLocale: 'en_US',
     ogImage: '/og.png',
   },
   hero: {
-    role: 'Software engineer. I build IoT platforms, fintech and dev tools, and I ship every day.',
+    role: 'Software engineer focused on applied AI and product engineering: full-stack TypeScript, MCP servers, Python agent pipelines, mobile and self-hosted CI.',
     counterContributions: 'contributions',
     counterPrs: 'merged pull requests',
     counterStreak: 'longest streak, days',
@@ -43,8 +43,9 @@ const en = {
     afterMultiplier: ' the contributions.',
   },
   orgs: {
-    title: 'Three orgs, one engineer',
-    intro: 'I run all three. Names and numbers sync straight from GitHub every six hours.',
+    title: 'Production platform & independent products',
+    intro:
+      'One primary production platform I own (Smart Compost), plus two independent products built outside work (LOTVS Finance and Ocean Words). Names and numbers sync straight from GitHub every six hours.',
   },
   systems: {
     title: 'Systems, not just commits',
@@ -54,19 +55,44 @@ const en = {
     decisions: 'decisions',
     tradeoffs: 'trade-offs',
     outcome: 'outcome',
-    more: 'More case studies landing here soon.',
+    mcp: {
+      title: '@smart-compost/mcp: exposing a production IoT API to AI assistants',
+      meta: 'TypeScript · MCP · Zod · Apache-2.0 ·',
+      need: 'Operators needed to inspect composting processes, devices and real-time telemetry from AI assistants without sending API keys through a third-party proxy or letting models guess raw REST endpoints.',
+      decisions:
+        'Published as a local stdio MCP server in TypeScript (@modelcontextprotocol/server + Zod) on npm so npx runs it with zero setup. Exposes six curated, read-only, idempotent workflow tools (discovery before readings) rather than a 1:1 REST mirror. Each tool declares a Zod outputSchema, returns both structuredContent and JSON text, maps 401/403/404/429 errors to actionable next steps, and speaks both MCP 2026-07-28 (server/discover) and 2025 (initialize) per connection.',
+      tradeoffs:
+        'Local stdio instead of a hosted remote server means users bring an MCP-capable client, in exchange for zero third-party proxy: x-api-key stays strictly on the client machine. Read-only scope intentionally blocks mutations until write workflows have explicit confirmation gates.',
+      outcome:
+        'Published on npm under Apache-2.0 for Claude Desktop, Cursor and Windsurf, keeping credentials local while giving assistants typed access to live telemetry. Source in the open at',
+      figcaption: 'six curated tools, typed outputs, credentials stay local',
+      aria: '@smart-compost/mcp architecture: an AI client talks over local stdio to the TypeScript MCP server (6 read-only workflow tools, Zod outputSchema, dual server/discover and initialize protocol support), which calls the Smart Compost Integration API over HTTPS with x-api-key kept on the client.',
+    },
     oc: {
       title: 'OpenCherry: a control tower for multi-repo AI coding',
-      meta: 'Tauri 2 · alpha · AGPL-3.0 ·',
+      meta: 'Tauri 2 · Rust · SolidJS · winget · AGPL-3.0 ·',
       need: 'AI coding tools assume one repo, one agent, one terminal. My day is the opposite: many repos, several agents working in parallel. OpenCherry is the missing dashboard: a desktop app that watches every repo and shows which agent is touching what.',
       decisions:
         'A Tauri 2 shell with a SolidJS UI over a Rust core, after a same-day pivot away from a native-Rust GUI: velocity won. The core splits into four thin crates: shared types, git operations, agent detection, SQLite persistence. Git is hybrid: local operations run on embedded libgit2, remote push and pull shell out to the user’s real git so existing credentials just work. Agents are never spawned, only detected: a data-driven rule table scans the process list and correlates each running agent to the repo it is touching. Everything is local and offline-first.',
       tradeoffs:
         'AGPL from the first commit: reciprocity over easy corporate adoption. The TypeScript-Rust contract across the IPC bridge is maintained by hand, a two-file edit on every command change. Distribution is an unsandboxed installer with no auto-update, because the app’s whole job is watching other processes and arbitrary paths; a store sandbox would neuter it.',
       outcome:
-        'An alpha that already does the job: multi-repo Git with diffs, staging and sync, live agent correlation for five agent CLIs, eight built-in themes plus theme import, and one binary that is both GUI and CLI. Ubuntu and GNOME first. Code in the open at',
+        'An alpha that already does the job: multi-repo Git with diffs, staging and sync, live agent correlation for five agent CLIs, eight built-in themes plus theme import, and one binary that is both GUI and CLI. Ubuntu and GNOME first, plus macOS and Windows (published on winget) via Tauri 2. Code in the open at',
       figcaption: 'one IPC bridge, four thin crates, nothing spawned',
       aria: 'OpenCherry architecture: a SolidJS WebView talks to a Rust core over Tauri IPC; the core’s four crates use the git CLI for remote operations only, read the OS process table to detect agents, and persist state in a local SQLite database.',
+    },
+    pipelines: {
+      title: 'AI agent pipelines: deterministic gates around model inference',
+      meta: 'Python · TypeScript · cross-vendor review · pytest + Vitest',
+      need: 'Multi-step agent workflows fail silently when the same model produces and self-grades work, or when invariants live only in prompts. The goal was repeatable execution where code enforces rules and models stay bounded to judgment.',
+      decisions:
+        'Split every pipeline cleanly between deterministic Python and TypeScript scripts and bounded LLM stages returning structured JSON contracts. An independent cross-vendor judge evaluates deliverables without seeing internal drafts; downstream stages only run after an approval locked to the exact preview hash. Confirmed recurring failures feed into an append-only rule log and automated regression suites in pytest, unittest and Vitest.',
+      tradeoffs:
+        'Hash-locked approvals and cross-vendor judging add latency and extra model calls over single-pass generation, and append-only rules require disciplined test curation so constraints stay sharp instead of accumulating noise.',
+      outcome:
+        'Private independent pipelines running end to end with mechanical validation gates, clear separation between scripts and inference, and automated test suites guarding every stage transition.',
+      figcaption: 'code enforces invariants; models stay bounded to judgment',
+      aria: 'AI agent pipeline architecture: deterministic Python and TypeScript scripts feed a bounded agent step with a JSON contract, evaluated by an independent cross-vendor judge with preview hash locking and no draft access, followed by a pytest and Vitest gate that feeds confirmed lessons into append-only rules and regression tests.',
     },
     site: {
       title: 'This site: publishing private work without leaking it',
@@ -112,11 +138,11 @@ const en = {
     chapters: [
       {
         title: 'Smart Compost, from zero',
-        body: 'In 2024 I joined a small composting startup as an intern — and as its only developer. Firmware, backend, frontend: whatever the day needed.',
+        body: 'In 2024 I joined a composting startup as an intern — and as its only developer. Backend, web, mobile, and contributing to the C++ sensor firmware’s interface with the software: whatever the day needed.',
       },
       {
         title: 'The platform',
-        body: 'One repo became twenty-eight: C++ sensors, NestJS microservices, three frontends, a React Native app, infra on Docker Swarm with Traefik, Grafana and Loki.',
+        body: 'One repo grew into a full production platform: NestJS microservices on Neon PostgreSQL, three web frontends, a React Native app verified with Maestro UI tests on real devices, Docker Swarm with Traefik, Grafana and Loki, and self-hosted CI runners shipping weekly releases.',
       },
       {
         title: 'Mentoring',
@@ -124,21 +150,26 @@ const en = {
       },
       {
         title: 'LOTVS Finance',
-        body: 'Started a fintech with a college friend. My single most PR-heavy repository lives there.',
+        body: 'An independent personal-finance product in alpha built with a college friend. I lead the NestJS API and Neon PostgreSQL architecture with E2E tests gating every merge; my single most PR-heavy repository lives there.',
       },
       {
         title: 'Ocean Words',
-        body: 'Building an English-teaching platform with my girlfriend, who teaches the classes.',
+        body: 'An independent English-teaching product in internal beta while being rebuilt with my girlfriend, who teaches the classes — pairing a remote OAuth MCP server for teachers with a separate nightly AI pipeline for CEFR-graded news.',
+      },
+      {
+        title: 'Applied AI & agent pipelines',
+        body: 'Beyond product work, I design and maintain Python and TypeScript AI agent pipelines with deterministic validation gates, cross-vendor judging, hash-locked approvals and automated pytest and Vitest suites.',
       },
       {
         title: 'In the open',
-        body: 'OpenCherry, an MCP server on npm, upstream PRs to tools I use daily. This site is one of them: a Worker that replays my own GitHub.',
+        body: '@smart-compost/mcp on npm, OpenCherry (published on winget), merged upstream PRs in ai-memory, ai-usagebar and Linux fixes for Galaxy Books, plus this site — a Cloudflare Worker that replays my GitHub.',
       },
     ],
   },
   contact: {
     title: 'Say hi',
-    intro: 'Open to interesting problems, especially where hardware, data and product meet.',
+    intro:
+      'Open to interesting engineering problems — especially applied AI, MCP tooling, full-stack TypeScript and product engineering.',
     hire: 'hire me · pt-BR',
     noteBefore: 'This site is a Cloudflare Worker that re-syncs itself from the GitHub API every six hours. ',
     noteSource: 'Source on GitHub.',
@@ -148,14 +179,14 @@ const en = {
 
 const pt: typeof en = {
   layout: {
-    title: 'Anrry Petrin · Engenheiro de Software',
+    title: 'Anrry Petrin · Engenheiro de Software — IA Aplicada & Engenharia de Produto',
     description:
-      'Dois anos de entrega, em replay. Plataformas IoT, fintech, dev tools e open source por Anrry Petrin.',
+      'Dois anos de entrega, em replay. IA aplicada (servidores MCP, pipelines de agentes), TypeScript full-stack, mobile, plataformas IoT e open source por Anrry Petrin.',
     ogLocale: 'pt_BR',
     ogImage: '/og-pt.png',
   },
   hero: {
-    role: 'Engenheiro de software. Construo plataformas IoT, fintech e dev tools, e entrego todo dia.',
+    role: 'Engenheiro de software focado em IA aplicada e engenharia de produto: TypeScript full-stack, servidores MCP, pipelines de agentes em Python, mobile e CI próprio.',
     counterContributions: 'contribuições',
     counterPrs: 'pull requests merged',
     counterStreak: 'maior sequência, dias',
@@ -176,8 +207,9 @@ const pt: typeof en = {
     afterMultiplier: ' o volume de contribuições.',
   },
   orgs: {
-    title: 'Três orgs, um engenheiro',
-    intro: 'Eu toco as três. Nomes e números sincronizam direto do GitHub a cada seis horas.',
+    title: 'Plataforma em produção e produtos independentes',
+    intro:
+      'Uma plataforma principal em produção sob minha responsabilidade (Smart Compost), além de dois produtos independentes construídos fora do expediente (LOTVS Finance e Ocean Words). Nomes e números sincronizam direto do GitHub a cada seis horas.',
   },
   systems: {
     title: 'Sistemas, não só commits',
@@ -187,19 +219,44 @@ const pt: typeof en = {
     decisions: 'decisões',
     tradeoffs: 'trade-offs',
     outcome: 'resultado',
-    more: 'Mais estudos de caso chegando aqui em breve.',
+    mcp: {
+      title: '@smart-compost/mcp: expondo uma API IoT em produção para assistentes de IA',
+      meta: 'TypeScript · MCP · Zod · Apache-2.0 ·',
+      need: 'Operadores precisavam consultar processos de compostagem, aparelhos e telemetria em tempo real por assistentes de IA sem enviar chaves de API pra um proxy de terceiros nem deixar modelos chutarem rotas REST.',
+      decisions:
+        'Publicado como servidor MCP local via stdio em TypeScript (@modelcontextprotocol/server + Zod) no npm, então roda via npx sem clonar nem compilar. Expõe seis ferramentas curadas, somente leitura e idempotentes (descoberta antes de medições) em vez de espelhar cada endpoint REST 1:1. Cada ferramenta declara um outputSchema em Zod, devolve structuredContent e texto JSON, transforma erros 401/403/404/429 em próximos passos acionáveis e fala tanto MCP 2026-07-28 (server/discover) quanto 2025 (initialize) por conexão.',
+      tradeoffs:
+        'Stdio local em vez de servidor remoto hospedado significa que o usuário traz um cliente compatível com MCP, em troca de zero proxy de terceiros: a x-api-key nunca sai da máquina do cliente. O escopo somente leitura bloqueia mutações de propósito até fluxos de escrita terem confirmação explícita.',
+      outcome:
+        'Publicado no npm sob Apache-2.0 pra Claude Desktop, Cursor e Windsurf, mantendo credenciais locais enquanto dá aos assistentes acesso tipado à telemetria ao vivo. Código aberto em',
+      figcaption: 'seis ferramentas curadas, saídas tipadas, credenciais ficam locais',
+      aria: 'Arquitetura do @smart-compost/mcp: um cliente de IA conversa por stdio local com o servidor MCP em TypeScript (6 ferramentas somente leitura, outputSchema Zod e suporte duplo a server/discover e initialize), que chama a API de Integração da Smart Compost via HTTPS mantendo a x-api-key no cliente.',
+    },
     oc: {
       title: 'OpenCherry: uma torre de controle para IA multi-repo',
-      meta: 'Tauri 2 · alpha · AGPL-3.0 ·',
+      meta: 'Tauri 2 · Rust · SolidJS · winget · AGPL-3.0 ·',
       need: 'Ferramentas de IA pra código assumem um repo, um agente, um terminal. Meu dia é o oposto: muitos repos, vários agentes em paralelo. O OpenCherry é o dashboard que faltava: um app desktop que observa cada repo e mostra qual agente está mexendo em quê.',
       decisions:
         'Um shell Tauri 2 com UI SolidJS sobre um core Rust, depois de um pivô no mesmo dia abandonando uma GUI nativa em Rust: velocidade venceu. O core se divide em quatro crates enxutos: tipos compartilhados, operações git, detecção de agentes, persistência SQLite. O git é híbrido: operações locais rodam no libgit2 embutido, push e pull remotos chamam o git real do usuário, então as credenciais que já existem simplesmente funcionam. Agentes nunca são disparados, só detectados: uma tabela de regras varre a lista de processos e correlaciona cada agente rodando ao repo que ele está tocando. Tudo local, offline-first.',
       tradeoffs:
         'AGPL desde o primeiro commit: reciprocidade acima de adoção corporativa fácil. O contrato TypeScript-Rust na ponte IPC é mantido na mão, uma edição em dois arquivos a cada mudança de comando. A distribuição é um instalador sem sandbox e sem auto-update, porque o trabalho do app é justamente observar outros processos e caminhos arbitrários; sandbox de loja castraria ele.',
       outcome:
-        'Um alpha que já faz o trabalho: Git multi-repo com diffs, staging e sync, correlação de agentes ao vivo pra cinco CLIs, oito temas embutidos mais import de temas, e um binário que é GUI e CLI ao mesmo tempo. Ubuntu e GNOME primeiro. Código aberto em',
+        'Um alpha que já faz o trabalho: Git multi-repo com diffs, staging e sync, correlação de agentes ao vivo pra cinco CLIs, oito temas embutidos mais import de temas, e um binário que é GUI e CLI ao mesmo tempo. Ubuntu e GNOME primeiro, mais macOS e Windows (publicado no winget) via Tauri 2. Código aberto em',
       figcaption: 'uma ponte IPC, quatro crates enxutos, nada é disparado',
       aria: 'Arquitetura do OpenCherry: uma WebView SolidJS conversa com um core Rust via IPC do Tauri; os quatro crates do core usam o git CLI só pra operações remotas, leem a tabela de processos do sistema pra detectar agentes, e persistem estado num banco SQLite local.',
+    },
+    pipelines: {
+      title: 'Pipelines de agentes de IA: portões determinísticos em volta da inferência',
+      meta: 'Python · TypeScript · revisão entre modelos · pytest + Vitest',
+      need: 'Fluxos multi-etapa com agentes quebram em silêncio quando o mesmo modelo produz e se autoavalia, ou quando invariantes vivem só em prompts. O objetivo era execução repetível onde código impõe as regras e modelos ficam restritos a julgamento.',
+      decisions:
+        'Separação limpa em cada pipeline entre scripts determinísticos em Python e TypeScript e etapas limitadas de LLM com contratos JSON estruturados. Um juiz independente de outro fornecedor avalia entregas sem ler rascunhos internos; etapas finais só rodam após aprovação presa ao hash exato da prévia. Falhas recorrentes confirmadas entram num registro append-only de regras e em suítes automatizadas de regressão com pytest, unittest e Vitest.',
+      tradeoffs:
+        'Aprovações presas ao hash e revisão por modelo de outro fornecedor adicionam latência e chamadas extras em relação a geração em passo único, e regras append-only exigem curadoria de testes pra não virarem ruído.',
+      outcome:
+        'Pipelines independentes privados rodando de ponta a ponta com portões mecânicos de validação, divisão clara entre scripts e inferência, e suítes automatizadas protegendo cada transição de estágio.',
+      figcaption: 'código impõe invariantes; modelos ficam restritos a julgamento',
+      aria: 'Arquitetura dos pipelines de agentes de IA: scripts determinísticos em Python e TypeScript alimentam uma etapa limitada de agente com contrato JSON, avaliada por um juiz independente de outro fornecedor com trava por hash da prévia e sem acesso a rascunhos, seguida por portão de pytest e Vitest que retroalimenta regras append-only e testes de regressão.',
     },
     site: {
       title: 'Este site: publicar trabalho privado sem vazar nada',
@@ -245,11 +302,11 @@ const pt: typeof en = {
     chapters: [
       {
         title: 'Smart Compost, do zero',
-        body: 'Em 2024 entrei numa startup pequena de compostagem como estagiário — e como seu único desenvolvedor. Firmware, backend, frontend: o que o dia pedisse.',
+        body: 'Em 2024 entrei numa startup de compostagem como estagiário — e como seu único desenvolvedor. Backend, web, mobile e contribuições na ponte do firmware C++ dos sensores com o software: o que o dia pedisse.',
       },
       {
         title: 'A plataforma',
-        body: 'Um repo virou vinte e oito: sensores C++, microservices NestJS, três frontends, um app React Native, infra em Docker Swarm com Traefik, Grafana e Loki.',
+        body: 'Um repo cresceu até virar uma plataforma completa em produção: microservices NestJS em Neon PostgreSQL, três frontends web, um app React Native verificado com testes Maestro em aparelhos reais, Docker Swarm com Traefik, Grafana e Loki, e runners próprios de CI com releases semanais.',
       },
       {
         title: 'Mentoria',
@@ -257,21 +314,26 @@ const pt: typeof en = {
       },
       {
         title: 'LOTVS Finance',
-        body: 'Comecei uma fintech com um amigo de faculdade. Meu repositório mais pesado em PRs vive lá.',
+        body: 'Um produto independente de finanças pessoais em alpha construído com um amigo de faculdade. Lidero a API NestJS e a arquitetura em Neon PostgreSQL com testes E2E barrando merges quebrados; meu repositório mais pesado em PRs vive lá.',
       },
       {
         title: 'Ocean Words',
-        body: 'Construindo uma plataforma de ensino de inglês com minha namorada, que dá as aulas.',
+        body: 'Um produto independente de ensino de inglês em beta interno enquanto é refeito com minha namorada, que dá as aulas — combinando um servidor MCP remoto com OAuth para professores e um pipeline noturno separado de IA para notícias em níveis CEFR.',
+      },
+      {
+        title: 'IA aplicada e pipelines de agentes',
+        body: 'Além dos produtos, projeto e mantenho pipelines de agentes de IA em Python e TypeScript com portões determinísticos de validação, revisão entre modelos de fornecedores diferentes, aprovações presas ao hash e suítes automatizadas em pytest e Vitest.',
       },
       {
         title: 'No aberto',
-        body: 'OpenCherry, um servidor MCP no npm, PRs upstream pra ferramentas que uso todo dia. Este site é uma delas: um Worker que faz replay do meu próprio GitHub.',
+        body: '@smart-compost/mcp no npm, OpenCherry (publicado no winget), PRs aceitos upstream no ai-memory, ai-usagebar e fixes Linux pra Galaxy Books, além deste site — um Cloudflare Worker que faz replay do meu GitHub.',
       },
     ],
   },
   contact: {
     title: 'Vamos conversar',
-    intro: 'Aberto a problemas interessantes, principalmente onde hardware, dados e produto se encontram.',
+    intro:
+      'Aberto a problemas interessantes de engenharia — principalmente IA aplicada, tooling MCP, TypeScript full-stack e engenharia de produto.',
     hire: 'trabalhe comigo',
     noteBefore: 'Este site é um Cloudflare Worker que se re-sincroniza da API do GitHub a cada seis horas. ',
     noteSource: 'Código no GitHub.',
