@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
+import { SCHEMA_VERSION } from '../shared/schema';
 import * as aggregateMod from '../worker/aggregate';
 import * as githubMod from '../worker/github';
 import { DATASET_KEY, META_KEY, runSync } from '../worker/sync';
@@ -24,6 +25,7 @@ describe('runSync privacy failure gate', () => {
       rateLimit: { remaining: 4000 },
     } as never);
     vi.spyOn(aggregateMod, 'aggregate').mockReturnValue({
+      schemaVersion: SCHEMA_VERSION,
       generatedAt: '2026-12-24T00:00:00Z',
       window: { from: '2024-12-24', to: '2026-12-24' },
       totals: {
